@@ -29,41 +29,65 @@ interface DiscoveredEvent {
   url: string;
 }
 
+function formatJsonLdLocation(location: unknown): string {
+  if (typeof location === "string") return location;
+  if (!location || typeof location !== "object") return "";
+  const loc = location as {
+    name?: string;
+    address?: { addressLocality?: string; addressCountry?: string };
+  };
+  return [loc.name, loc.address?.addressLocality, loc.address?.addressCountry]
+    .filter(Boolean)
+    .join(", ");
+}
+
+function processJsonLdNode(
+  node: unknown,
+  source: string,
+  queue: unknown[],
+  out: DiscoveredEvent[],
+): void {
+  if (!node || typeof node !== "object") return;
+  const rec = node as Record<string, unknown>;
+  if (Array.isArray(rec["@graph"])) queue.push(...rec["@graph"]);
+  if (Array.isArray(rec.itemListElement)) {
+    for (const el of rec.itemListElement) {
+      const item =
+        el && typeof el === "object" && "item" in el
+          ? (el as { item?: unknown }).item
+          : el;
+      queue.push(item ?? el);
+    }
+  }
+  const type = rec["@type"];
+  const isEvent =
+    type === "Event" || (Array.isArray(type) && type.includes("Event"));
+  if (!isEvent || !rec.name || !rec.startDate) return;
+  const startDate = String(rec.startDate).slice(0, 10);
+  if (!/^202[67]-/.test(startDate)) return;
+  const loc = formatJsonLdLocation(rec.location);
+  if (!LATAM_HINT.test(`${rec.name} ${loc}`)) return;
+  out.push({
+    source,
+    name: String(rec.name).trim(),
+    startDate,
+    endDate: rec.endDate ? String(rec.endDate).slice(0, 10) : undefined,
+    location: loc || "LATAM",
+    url: String(rec.url ?? "").trim(),
+  });
+}
+
 function extractJsonLdEvents(html: string, source: string): DiscoveredEvent[] {
   const out: DiscoveredEvent[] = [];
-  const scripts = html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi);
+  const scripts = html.matchAll(
+    /<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi,
+  );
   for (const match of scripts) {
     try {
-      const parsed = JSON.parse(match[1].trim());
-      const queue = Array.isArray(parsed) ? [...parsed] : [parsed];
+      const parsed = JSON.parse((match[1] ?? "").trim());
+      const queue: unknown[] = Array.isArray(parsed) ? [...parsed] : [parsed];
       while (queue.length > 0) {
-        const node = queue.shift();
-        if (!node || typeof node !== "object") continue;
-        if (Array.isArray(node["@graph"])) queue.push(...node["@graph"]);
-        if (Array.isArray(node.itemListElement)) {
-          for (const el of node.itemListElement) queue.push(el?.item ?? el);
-        }
-        const type = node["@type"];
-        const isEvent = type === "Event" || (Array.isArray(type) && type.includes("Event"));
-        if (!isEvent || !node.name || !node.startDate) continue;
-        const startDate = String(node.startDate).slice(0, 10);
-        if (!/^202[67]-/.test(startDate)) continue;
-        const loc =
-          typeof node.location === "string"
-            ? node.location
-            : [node.location?.name, node.location?.address?.addressLocality, node.location?.address?.addressCountry]
-                .filter(Boolean)
-                .join(", ");
-        const blob = `${node.name} ${loc}`;
-        if (!LATAM_HINT.test(blob)) continue;
-        out.push({
-          source,
-          name: String(node.name).trim(),
-          startDate,
-          endDate: node.endDate ? String(node.endDate).slice(0, 10) : undefined,
-          location: loc || "LATAM",
-          url: String(node.url ?? "").trim(),
-        });
+        processJsonLdNode(queue.shift(), source, queue, out);
       }
     } catch {
       // Ignore malformed JSON-LD blocks on external pages
