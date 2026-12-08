@@ -16,12 +16,11 @@ const entry = (id: string, name: string, start: string, city = "Lima, Lima") => 
   hosts: [{ name: "Crafter Station" }],
 });
 
+const UPCOMING_EVT2_START = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+
 const FEEDS: Record<string, { future: unknown[]; past: unknown[] }> = {
   "cal-a": {
-    future: [
-      entry("evt-1", "Cursor Meetup Lima", "2026-11-05T23:00:00.000Z"),
-      entry("evt-2", "Hackathon IA Perú", "2026-12-01T14:00:00.000Z"),
-    ],
+    future: [entry("evt-1", "Cursor Meetup Lima", "2026-11-05T23:00:00.000Z"), entry("evt-2", "Hackathon IA Perú", UPCOMING_EVT2_START)],
     past: [entry("evt-0", "Code Night Arequipa", "2025-06-01T23:00:00.000Z", "Arequipa, Arequipa")],
   },
   // Second calendar lists evt-1 again: one event, two sightings.
@@ -92,7 +91,7 @@ run("ingest into Postgres", () => {
     const feed = FEEDS["cal-a"];
     if (!feed) throw new Error("fixture missing");
     const original = feed.future[1];
-    feed.future[1] = entry("evt-2", "Hackathon IA Perú 2026", "2026-12-01T14:00:00.000Z");
+    feed.future[1] = entry("evt-2", "Hackathon IA Perú 2026", UPCOMING_EVT2_START);
     await sync("cal-a", "Cursor Lima, Peru");
     feed.future[1] = original;
     const [row] = await getDb()
