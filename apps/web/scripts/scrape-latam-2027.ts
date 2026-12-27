@@ -36,32 +36,21 @@ function formatJsonLdLocation(location: unknown): string {
     name?: string;
     address?: { addressLocality?: string; addressCountry?: string };
   };
-  return [loc.name, loc.address?.addressLocality, loc.address?.addressCountry]
-    .filter(Boolean)
-    .join(", ");
+  return [loc.name, loc.address?.addressLocality, loc.address?.addressCountry].filter(Boolean).join(", ");
 }
 
-function processJsonLdNode(
-  node: unknown,
-  source: string,
-  queue: unknown[],
-  out: DiscoveredEvent[],
-): void {
+function processJsonLdNode(node: unknown, source: string, queue: unknown[], out: DiscoveredEvent[]): void {
   if (!node || typeof node !== "object") return;
   const rec = node as Record<string, unknown>;
   if (Array.isArray(rec["@graph"])) queue.push(...rec["@graph"]);
   if (Array.isArray(rec.itemListElement)) {
     for (const el of rec.itemListElement) {
-      const item =
-        el && typeof el === "object" && "item" in el
-          ? (el as { item?: unknown }).item
-          : el;
+      const item = el && typeof el === "object" && "item" in el ? (el as { item?: unknown }).item : el;
       queue.push(item ?? el);
     }
   }
   const type = rec["@type"];
-  const isEvent =
-    type === "Event" || (Array.isArray(type) && type.includes("Event"));
+  const isEvent = type === "Event" || (Array.isArray(type) && type.includes("Event"));
   if (!isEvent || !rec.name || !rec.startDate) return;
   const startDate = String(rec.startDate).slice(0, 10);
   if (!/^202[67]-/.test(startDate)) return;
@@ -79,9 +68,7 @@ function processJsonLdNode(
 
 function extractJsonLdEvents(html: string, source: string): DiscoveredEvent[] {
   const out: DiscoveredEvent[] = [];
-  const scripts = html.matchAll(
-    /<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi,
-  );
+  const scripts = html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi);
   for (const match of scripts) {
     try {
       const parsed = JSON.parse((match[1] ?? "").trim());

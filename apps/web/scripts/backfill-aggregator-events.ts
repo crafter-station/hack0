@@ -18,7 +18,11 @@ if (!file) throw new Error("pass the luma-events.json path");
 const write = flag === "--write";
 const rows = JSON.parse(readFileSync(file, "utf8")) as Row[];
 
-const urlKey = (u: string) => u.toLowerCase().replace(/^https?:\/\/(www\.)?(lu\.ma|luma\.com)\//, "").replace(/\/+$/, "");
+const urlKey = (u: string) =>
+  u
+    .toLowerCase()
+    .replace(/^https?:\/\/(www\.)?(lu\.ma|luma\.com)\//, "")
+    .replace(/\/+$/, "");
 const db = getDb();
 const all = await db.select({ id: sources.id, name: sources.name, url: sources.url, calendarId: sources.lumaCalendarId }).from(sources);
 const byCalendar = new Map(all.flatMap((s) => (s.calendarId ? [[s.calendarId, s] as const] : [])));
@@ -52,7 +56,9 @@ for (const { source, events } of groups.values()) {
   console.log(`${batch.length.toString().padStart(5)}  ${source.name ?? source.url}`);
 }
 const mapped = [...groups.values()].reduce((n, g) => n + g.events.length, 0);
-console.log(`\n${groups.size} sources, ${mapped} sightings mapped; ${[...unmatched.values()].reduce((a, b) => a + b, 0)} in ${unmatched.size} calendars with no hack0 source`);
+console.log(
+  `\n${groups.size} sources, ${mapped} sightings mapped; ${[...unmatched.values()].reduce((a, b) => a + b, 0)} in ${unmatched.size} calendars with no hack0 source`,
+);
 for (const [k, n] of unmatched) console.log(`  unmatched ${n}  ${k}`);
 console.log(write ? `written: ${created} created, ${updated} updated` : "dry run: pass --write to persist");
 process.exit(0);

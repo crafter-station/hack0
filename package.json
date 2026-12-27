@@ -12,12 +12,13 @@
     "build": "bun --filter '*' build",
     "typecheck": "bun --filter '*' typecheck",
     "test": "bun --filter '*' test",
-    "lint": "biome check .",
+    "lint": "bun lint",
+    "format": "bun fmt --ignore-pattern '**/*.md' --ignore-pattern '**/*.json' apps/web packages/cli",
+    "format:check": "bun fmt --ignore-pattern '**/*.md' --ignore-pattern '**/*.json' apps/web packages/cli --check",
     "quality": "crafter-lint check",
     "quality:changed": "crafter-lint check --changed"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.14",
     "@crafter/lint": "0.3.0"
   }
 }

@@ -13,7 +13,13 @@ const html = (initialData: unknown) =>
   `<script id="__NEXT_DATA__" type="application/json">${JSON.stringify({ props: { pageProps: { initialData } } })}</script>`;
 
 const hosted = {
-  event: { api_id: "evt-host1", name: "Taller de agentes", url: "agentes-lima", start_at: "2027-03-01T23:00:00.000Z", geo_address_info: { city_state: "Lima, Peru", country_code: "PE" } },
+  event: {
+    api_id: "evt-host1",
+    name: "Taller de agentes",
+    url: "agentes-lima",
+    start_at: "2027-03-01T23:00:00.000Z",
+    geo_address_info: { city_state: "Lima, Peru", country_code: "PE" },
+  },
   hosts: [{ name: "Ignacio Velasquez" }],
 };
 
@@ -50,7 +56,14 @@ afterAll(() => {
 const addSource = async (kind: "calendar" | "profile" | "event", path: string) => {
   const [row] = await getDb()
     .insert(sources)
-    .values({ provider: "luma", kind, providerSourceId: `luma:luma.com${path}`, url: `https://luma.com${path}`, name: path, scope: "latam" })
+    .values({
+      provider: "luma",
+      kind,
+      providerSourceId: `luma:luma.com${path}`,
+      url: `https://luma.com${path}`,
+      name: path,
+      scope: "latam",
+    })
     .returning({ id: sources.id });
   if (!row) throw new Error("no source");
   return row.id;

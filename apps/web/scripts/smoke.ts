@@ -6,7 +6,19 @@ export {};
  * Usage: bun run scripts/smoke.ts http://localhost:3000
  */
 const base = process.argv[2] ?? "http://localhost:3000";
-const routes = ["/", "/eventos", "/eventos?pais=pe", "/eventos/cursor-meetup-lima-e-1", "/ciudad/lima", "/ciudad/lima/2", "/tema/meetup", "/sitemap.xml", "/robots.txt", "/sign-in", "/api/v1/health"];
+const routes = [
+  "/",
+  "/eventos",
+  "/eventos?pais=pe",
+  "/eventos/cursor-meetup-lima-e-1",
+  "/ciudad/lima",
+  "/ciudad/lima/2",
+  "/tema/meetup",
+  "/sitemap.xml",
+  "/robots.txt",
+  "/sign-in",
+  "/api/v1/health",
+];
 
 let failed = 0;
 for (const route of routes) {

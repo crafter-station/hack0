@@ -39,8 +39,7 @@ export async function verifyToken(raw: string | null | undefined) {
     where token_hash = ${hashToken(raw)} and revoked_at is null
     returning id, scopes, window_count, window_start`);
   const row = (Array.isArray(rows) ? rows : (rows as { rows: unknown[] }).rows)[0] as
-    | { id: string; scopes: string[]; window_count: number; window_start: string | Date }
-    | undefined;
+    { id: string; scopes: string[]; window_count: number; window_start: string | Date } | undefined;
   if (!row) return null;
   const resetAt = new Date(new Date(row.window_start).getTime() + 60_000);
   return { id: row.id, scopes: row.scopes, used: row.window_count, resetAt };

@@ -41,9 +41,11 @@ const Record = z.object({
 /** Spanish words that are also org names here; a name like these matches unrelated events. */
 const COMMON = new Set(["lucha", "comunal", "enfoca", "impulsa", "semillero", "tecnológica", "andino", "equipo", "wichay"]);
 const english = new Set(
-  (await Bun.file("/usr/share/dict/words")
-    .text()
-    .catch(() => ""))
+  (
+    await Bun.file("/usr/share/dict/words")
+      .text()
+      .catch(() => "")
+  )
     .split("\n")
     .map((w) => w.toLowerCase()),
 );

@@ -2,14 +2,7 @@ import { createHash } from "node:crypto";
 
 export type EventProvider = "luma" | "eventbrite" | "meetup";
 type EventSourceType =
-  | "api"
-  | "calendar_scrape"
-  | "event_scrape"
-  | "profile_scrape"
-  | "eventbrite_api"
-  | "eventbrite_public"
-  | "meetup_api"
-  | "meetup_public";
+  "api" | "calendar_scrape" | "event_scrape" | "profile_scrape" | "eventbrite_api" | "eventbrite_public" | "meetup_api" | "meetup_public";
 
 export type EventEnrichment = {
   languageCode?: string | null;

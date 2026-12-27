@@ -52,7 +52,9 @@ export const sources = pgTable(
   (t) => [
     uniqueIndex("sources_provider_source_id_key").on(t.providerSourceId),
     // One source per Luma calendar, whichever URL it was added by (slug or cal- id).
-    uniqueIndex("sources_luma_calendar_id_key").on(t.lumaCalendarId).where(sql`${t.lumaCalendarId} is not null`),
+    uniqueIndex("sources_luma_calendar_id_key")
+      .on(t.lumaCalendarId)
+      .where(sql`${t.lumaCalendarId} is not null`),
     index("sources_next_sync_at_idx").on(t.nextSyncAt),
   ],
 );
@@ -104,7 +106,9 @@ export const canonicalEvents = pgTable(
     /** Why the event could not go to the hack0 Luma calendar, e.g. no end time. */
     lumaSubmitError: text("luma_submit_error"),
     /** Moves on every write that changes the event (a trigger skips no-op rewrites); the cursor of /api/v1/events/changes. */
-    changeSeq: bigint("change_seq", { mode: "number" }).notNull().default(sql`nextval('canonical_events_change_seq')`),
+    changeSeq: bigint("change_seq", { mode: "number" })
+      .notNull()
+      .default(sql`nextval('canonical_events_change_seq')`),
     ...timestamps,
   },
   (t) => [

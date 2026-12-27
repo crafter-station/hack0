@@ -206,7 +206,8 @@ async function fillPageDescriptions(sourceId: string, syncStart: Date) {
     );
   for (const row of missing) {
     const event = await fetchEventPage(row.url);
-    if (event?.description) await getDb().update(canonicalEvents).set({ description: event.description }).where(eq(canonicalEvents.id, row.id));
+    if (event?.description)
+      await getDb().update(canonicalEvents).set({ description: event.description }).where(eq(canonicalEvents.id, row.id));
   }
   return missing.length;
 }
@@ -238,9 +239,12 @@ async function finish(sourceId: string, error: string | null, historyError?: str
 async function runSource(sourceId: string, syncStart: Date) {
   const source = await loadSource(sourceId);
   try {
-    const calendarId = source.provider === "luma" && source.kind === "calendar" && !source.hasKey ? await ensureCalendarId(source) : source.calendarId;
+    const calendarId =
+      source.provider === "luma" && source.kind === "calendar" && !source.hasKey ? await ensureCalendarId(source) : source.calendarId;
     const result =
-      source.provider === "luma" && !source.hasKey ? await ingestLumaPublic(source, calendarId) : await ingestWhole(source, calendarId, syncStart);
+      source.provider === "luma" && !source.hasKey
+        ? await ingestLumaPublic(source, calendarId)
+        : await ingestWhole(source, calendarId, syncStart);
     if (source.hasKey) await fillDescriptions(sourceId);
     else if (source.provider === "luma") await fillPageDescriptions(sourceId, syncStart);
     await settle(sourceId, syncStart, result.complete);

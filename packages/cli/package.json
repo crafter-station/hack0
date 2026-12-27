@@ -8,9 +8,9 @@
   "files": ["dist", "bin", "skills", "README.md"],
   "scripts": {
     "build": "bun build src/cli.ts --target=node --outdir dist --format esm",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "bun check",
     "test": "bun test",
-    "lint": "biome check .",
+    "lint": "bun lint",
     "prepublishOnly": "bun run build && bun test"
   },
   "engines": { "node": ">=20" },
