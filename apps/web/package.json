@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "drizzle-kit migrate && next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "bun check",
     "test": "bun test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate"

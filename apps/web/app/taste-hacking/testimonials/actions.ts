@@ -5,11 +5,7 @@ import { WORKSHOP } from "../workshop";
 import { me } from "./author";
 
 export type SendState =
-  | { status: "idle" }
-  | { status: "signed-out" }
-  | { status: "invalid"; errors: FieldErrors }
-  | { status: "failed" }
-  | { status: "saved" };
+  { status: "idle" } | { status: "signed-out" } | { status: "invalid"; errors: FieldErrors } | { status: "failed" } | { status: "saved" };
 
 export async function sendTestimonial(_prev: SendState, form: FormData): Promise<SendState> {
   const author = await me();

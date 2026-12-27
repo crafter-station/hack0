@@ -22,7 +22,15 @@ async function pendingSubmissions() {
   return getDb()
     .select({ id: canonicalEvents.id })
     .from(canonicalEvents)
-    .where(and(eq(canonicalEvents.curated, true), eq(canonicalEvents.active, true), isNull(canonicalEvents.lumaSubmissionId), isNull(canonicalEvents.lumaSubmitError), gte(canonicalEvents.startAt, new Date())));
+    .where(
+      and(
+        eq(canonicalEvents.curated, true),
+        eq(canonicalEvents.active, true),
+        isNull(canonicalEvents.lumaSubmissionId),
+        isNull(canonicalEvents.lumaSubmitError),
+        gte(canonicalEvents.startAt, new Date()),
+      ),
+    );
 }
 
 async function submitOne(id: string) {
@@ -59,7 +67,14 @@ export async function writeDrafts(now: Date) {
   const rows = await getDb()
     .select()
     .from(canonicalEvents)
-    .where(and(eq(canonicalEvents.curated, true), eq(canonicalEvents.active, true), gte(canonicalEvents.startAt, now), lt(canonicalEvents.startAt, week.end)));
+    .where(
+      and(
+        eq(canonicalEvents.curated, true),
+        eq(canonicalEvents.active, true),
+        gte(canonicalEvents.startAt, now),
+        lt(canonicalEvents.startAt, week.end),
+      ),
+    );
   const events = rows.map(rowToEvent);
   // A draft someone already approved or discarded keeps its decision; only open drafts get rewritten.
   const decided = await getDb()
@@ -68,8 +83,15 @@ export async function writeDrafts(now: Date) {
     .where(inArray(contentDrafts.status, ["approved", "discarded"]));
   const skip = new Set(decided.map((d) => d.key));
   const drafts = [
-    ...(events.length ? [{ kind: "agenda" as const, key: `agenda:${week.label}`, ...agendaDraft(events, week.start), eventIds: rows.map((r) => r.id) }] : []),
-    ...rows.map((r, i) => ({ kind: "event_post" as const, key: `post:${r.id}`, ...eventPostDraft(events[i] as (typeof events)[number]), eventIds: [r.id] })),
+    ...(events.length
+      ? [{ kind: "agenda" as const, key: `agenda:${week.label}`, ...agendaDraft(events, week.start), eventIds: rows.map((r) => r.id) }]
+      : []),
+    ...rows.map((r, i) => ({
+      kind: "event_post" as const,
+      key: `post:${r.id}`,
+      ...eventPostDraft(events[i] as (typeof events)[number]),
+      eventIds: [r.id],
+    })),
   ].filter((d) => !skip.has(d.key));
   for (const d of drafts) await upsertDraft(d);
   return { drafts: drafts.length };

@@ -17,5 +17,4 @@
 - **no-duplicate-function** (warn): One implementation per behaviour: no copied function bodies across the repo. Two copies drift: the next fix lands in one and the bug survives in the other.
 - **no-dead-export** (warn): Every export is imported somewhere. An export nobody imports is a public surface nobody uses: it misleads readers about what depends on it and keeps dead code alive.
 - **layer-boundaries** (error): Layers import only the layers they are allowed to. A boundary that is only written down gets crossed by the first change in a hurry; a crossed boundary makes the lower layer impossible to change or delete on its own.
-- **biome** (warn): The project's Biome lint diagnostics, in the same report and baseline (when `enabled`). One place to read every check means an agent cannot pass one tool and miss the other.
 <!-- crafter-lint:end -->

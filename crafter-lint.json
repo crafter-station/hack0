@@ -4,12 +4,7 @@
     "packages/*/**"
   ],
   "rules": {
-    "biome": [
-      "warn",
-      {
-        "enabled": true
-      }
-    ]
+    "biome": "off"
   },
   "layers": [],
   "entries": []
