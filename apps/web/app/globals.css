@@ -209,6 +209,41 @@ section {
   color: var(--mute);
   max-width: 520px;
 }
+.workshop.launches {
+  align-items: center;
+}
+.launches-act {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  min-width: 0;
+  max-width: 340px;
+}
+.launches-act .btn {
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.launches-act .consent,
+.launches-status {
+  margin-top: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--mute);
+  max-width: none;
+}
+.launches-status a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .launches-status a:hover {
+    color: var(--ink);
+    text-decoration-color: var(--acc);
+    text-decoration-thickness: 2px;
+  }
+}
 .tag {
   display: inline-block;
   font-size: 11px;

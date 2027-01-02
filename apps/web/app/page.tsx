@@ -2,11 +2,13 @@ import Link from "next/link";
 import { EventList } from "@/components/event-list";
 import { Globe } from "@/components/globe";
 import { JsonLd } from "@/components/json-ld";
+import { LaunchesCta } from "@/components/launches-cta";
 import { OrgLogo } from "@/components/org-logo";
 import { SiteHeader } from "@/components/site-header";
 import { WorkshopBanner } from "@/components/workshop-banner";
 import { eventSpots } from "@/lib/calendar";
 import { communityIndex, mappedEvents, upcomingEvents } from "@/lib/catalog";
+import { launchesPageUrl } from "@/lib/crafter-launches";
 import { listedOrgs, ORG_TYPES } from "@/lib/ecosistema";
 import { agendaFrom, faqJsonLd, homeFaq, WEBSITE_LD } from "@/lib/faq";
 import { parseFilters, searchEvents } from "@/lib/search";
@@ -124,6 +126,13 @@ export default async function Home() {
         </div>
       </section>
 
+      <section id="lanzamientos">
+        <div className="label">
+          <span>lanzamientos</span>
+        </div>
+        <LaunchesCta />
+      </section>
+
       <section id="preguntas">
         <div className="label">
           <span>preguntas frecuentes</span>
@@ -155,7 +164,10 @@ export default async function Home() {
         <span>
           <Link href="/eventos">eventos</Link> · <Link href="/comunidades">comunidades</Link> · <Link href="/ecosistema">ecosistema</Link> ·{" "}
           <Link href="/about">about</Link> · <Link href="/brand">brand</Link> ·{" "}
-          <a href="https://github.com/crafter-station/hack0">github</a>
+          <a href={launchesPageUrl("hack0-footer")} target="_blank" rel="noopener noreferrer">
+            lanzamientos
+          </a>{" "}
+          · <a href="https://github.com/crafter-station/hack0">github</a>
         </span>
       </footer>
     </main>
