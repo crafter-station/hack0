@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
+import { launchesPageUrl } from "@/lib/crafter-launches";
 
 /**
  * `immersive` drops the footer and the reading width, for full-screen views like the ecosystem map.
@@ -18,7 +19,11 @@ export function Shell({ children, immersive = false, fit = false }: { children: 
           <span>
             <Link href="/eventos">eventos</Link> · <Link href="/calendario-2027">calendario 2027</Link> ·{" "}
             <Link href="/comunidades">comunidades</Link> · <Link href="/ecosistema">ecosistema</Link> · <Link href="/about">about</Link> ·{" "}
-            <Link href="/brand">brand</Link> · <a href="https://github.com/crafter-station/hack0">github</a>
+            <Link href="/brand">brand</Link> ·{" "}
+            <a href={launchesPageUrl("hack0-footer")} target="_blank" rel="noopener noreferrer">
+              lanzamientos
+            </a>{" "}
+            · <a href="https://github.com/crafter-station/hack0">github</a>
           </span>
         </footer>
       )}
